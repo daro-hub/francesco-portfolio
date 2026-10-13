@@ -63,7 +63,7 @@ export const content: CVContent = {
     { area: "Hardware & Native", skills: ["Kotlin", "Android", "Bluetooth LE (BLE)"] },
     {
       area: "AI/LLM",
-      skills: ["RAG (pgvector, Pinecone)", "Claude Agent SDK", "Anthropic SDK", "OpenAI API", "AWS Bedrock", "MCP", "Evals"],
+      skills: ["RAG (pgvector)", "Claude Agent SDK", "Anthropic SDK", "OpenAI API", "AWS Bedrock", "MCP", "Evals"],
     },
   ],
   projects: [
@@ -143,20 +143,17 @@ export const content: CVContent = {
       title: "Longevity — AI Nutrition Assistant",
       icon: { name: "apple", color: "#4ade80" },
       description:
-        "AI nutrition assistant that answers only from scientific sources, via retrieval-augmented generation.",
+        "Nutrition assistant where code computes the numbers and the model only answers from indexed scientific documents, with citations.",
       concept:
-        "The idea started from a simple observation: everything a nutritionist knows, they learned from documents — scientific papers, guidelines, studies. That's exactly the kind of knowledge a RAG (retrieval-augmented generation) system can consult and answer from, grounded in real sources instead of guessing.",
+        "A language model asked for calories or for an answer it was never shown will invent them. Longevity splits the work so it never gets the chance: a deterministic engine computes every number, and answers come only from scientific documents the system actually retrieved, with page-accurate citations.",
       longDescription:
-        "Nutrition documents are uploaded to the backend, vectorized, and indexed in Pinecone; when a question comes in, the system retrieves the most relevant passages and asks GPT-4 to answer using only that context. The chat also runs a short intake — age, weight, height, activity level, goals — and uses that profile to personalize the guidance it gives. The one part of an in-person visit that can't be replicated is the physical exam; letting users optionally upload a file with fuller biometric data for an even more accurate result is the next planned refinement.\n\nThe FastAPI backend and the Next.js chat frontend are deployed separately on Render and Vercel.",
-      role: "Designed and built the full stack solo: the retrieval pipeline, the grounding prompt strategy, and the chat frontend.",
+        "Three parts, all in one Next.js app. A deterministic nutrition engine computes BMI, BMR, TDEE, the calorie target and the macro split from a user profile: pure functions, no model, every constant cited and enforced by a test. A constrained meal-plan pipeline lets the model output only {food, grams} per item; totals are computed server-side from a curated food database, a plan outside tolerance is first repaired without the model and at most once sent back with the computed deltas, and if it still does not land the API returns targets instead of a wrong plan. Retrieval-honest Q&A uses Supabase pgvector with a similarity threshold: below it, the model is not called at all and a deterministic \"not in my sources\" message is returned; citations come back as structured data, and any marker the model invents is stripped.\n\nThe first version had a separate FastAPI backend on Render and a Pinecone index. I retired it in October 2026 and ported everything into the Next.js app as API routes, moving the vector store to pgvector. 285 unit tests run in CI without any API key.",
+      role: "Designed and built solo: the engine, the plan pipeline, the retrieval layer and the chat UI, and later the port from a FastAPI backend to Next.js API routes.",
       link: "https://longevity-alpha.vercel.app",
       cvSummary:
-        "RAG nutrition assistant that answers only from indexed scientific documents and personalises its guidance from a short intake. FastAPI backend, Next.js chat frontend, Pinecone, GPT-4.",
-      repos: [
-        { label: "Frontend", url: "https://github.com/daro-hub/longevity" },
-        { label: "Backend", url: "https://github.com/daro-hub/longevity-backend" },
-      ],
-      tags: ["Next.js", "FastAPI", "Pinecone", "GPT-4", "RAG"],
+        "Nutrition assistant: a deterministic engine computes the numbers, a constrained pipeline lets the model write only food and grams, and Q&A answers only from retrieved scientific documents with citations. Next.js, OpenAI, Supabase pgvector, 285 tests.",
+      repos: [{ label: "Repository", url: "https://github.com/daro-hub/longevity" }],
+      tags: ["Next.js", "OpenAI", "Supabase pgvector", "RAG", "Vitest"],
       featured: true,
       order: 1,
     },
