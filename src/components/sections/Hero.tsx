@@ -37,7 +37,7 @@ export function Hero() {
           <HeroStack />
         </div>
 
-        <div className="hero-bar">
+        <div className="h-bar hero-bar">
           <span>{contact.location}</span>
           <span className="hero-bar-role">{content.personal.tagline}</span>
           <span className="hero-bar-open">

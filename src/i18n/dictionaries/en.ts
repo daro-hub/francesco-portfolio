@@ -79,10 +79,11 @@ export const en = {
     backToProjects: "Back to projects",
     concept: "The idea",
     highlights: "What it does",
+    highlightsHeading: ["What it does,", "piece by piece."],
+    nextProject: "Next project",
     role: "My role",
     liveDemo: "Live demo",
     source: "Source",
-    previewComingSoon: "Preview coming soon",
     chat: {
       title: "Aira",
       badge: "Example chat",
@@ -123,9 +124,11 @@ export const en = {
     downloading: "Preparing PDF…",
     back: "Close",
   },
-  theme: {
-    toggleToDark: "Switch to dark mode",
-    toggleToLight: "Switch to light mode",
+  notFound: {
+    sign: "Error 404",
+    heading: ["This page", "isn't here."],
+    text: "The link may be old, or the page moved. Everything else is on the home page.",
+    home: "Back to the home page",
   },
 } as const;
 

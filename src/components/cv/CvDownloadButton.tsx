@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { dictionary } from "@/i18n";
 import { generateCvPdf } from "@/lib/generateCvPdf";
+import { DownloadIcon } from "@/components/icons";
 
 export function CvDownloadButton() {
   const [state, setState] = useState<"idle" | "generating" | "error">("idle");
@@ -22,8 +23,9 @@ export function CvDownloadButton() {
   }
 
   return (
-    <button type="button" className="btn btn-primary" onClick={handleClick} disabled={state === "generating"}>
+    <button type="button" className="pill pill-primary" onClick={handleClick} disabled={state === "generating"}>
       {state === "generating" ? dictionary.cv.downloading : dictionary.cv.download}
+      <DownloadIcon />
     </button>
   );
 }

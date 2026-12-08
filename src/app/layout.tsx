@@ -71,10 +71,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a10" },
-    { media: "(prefers-color-scheme: light)", color: "#f4f6fd" },
-  ],
+  themeColor: "#0b0c10",
 };
 
 // Person schema (JSON-LD): aiuta i motori di ricerca a collegare questo
@@ -90,59 +87,19 @@ const personJsonLd = {
   sameAs: [content.personal.contact.linkedin, content.personal.contact.github],
 };
 
-// Applica il tema giusto prima dell'idratazione, per evitare un flash del
-// tema sbagliato. Priorità: una scelta manuale salvata (localStorage) vince
-// sempre; altrimenti, alla primissima visita, segue la preferenza del
-// browser/OS (prefers-color-scheme) invece di forzare sempre dark — il
-// toggle manuale resta comunque disponibile e, una volta usato, sovrascrive
-// la preferenza di sistema per le visite successive.
-const themeInitScript = `
-(function () {
-  try {
-    var stored = localStorage.getItem('theme');
-    var theme;
-    if (stored === 'light' || stored === 'dark') {
-      theme = stored;
-    } else {
-      theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    }
-    document.documentElement.setAttribute('data-theme', theme);
-  } catch (e) {}
-})();
-`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
       className={`${spaceGrotesk.variable} ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
-      data-theme="dark"
-      // themeInitScript (sotto, in <head>) sovrascrive data-theme prima
-      // dell'idratazione, per evitare un flash del tema sbagliato — ma
-      // questo fa sì che React veda un attributo diverso da quello che ha
-      // renderizzato lato server ogni volta che il tema reale è "light".
-      // suppressHydrationWarning non basta (sopprime solo i mismatch sul
-      // contenuto testuale di un nodo, non sugli attributi — confermato
-      // provandolo: il warning restava identico con o senza), e togliere
-      // del tutto data-theme dal JSX produce comunque un mismatch (React
-      // segnala anche un attributo presente solo lato client). Il warning
-      // è quindi ineliminabile con questo pattern — ma è una delle
-      // eccezioni note e innocue: solo in `next dev`, mai in produzione
-      // (React rimuove questi controlli/log nella build di produzione),
-      // quindi non arriva a chi visita il sito statico esportato.
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
       <body>
-        <div className="bg-aurora" aria-hidden="true">
-          <span className="blob blob-1" />
-          <span className="blob blob-2" />
-        </div>
         <Header />
         {children}
       </body>

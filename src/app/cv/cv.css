@@ -1,113 +1,192 @@
+/* CV: un foglio di carta su inchiostro, con la tipografia della home.
+   In stampa diventa un A4 bianco senza ornamenti. Il PDF scaricabile è
+   generato a parte (lib/generateCvPdf.ts) e non dipende da questi stili. */
+
 .cv-page {
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: var(--color-bg-secondary);
-  padding: calc(var(--header-height) + 2rem) 1rem 4rem;
+  --fg: var(--on-ink);
+  --muted: var(--on-ink-muted);
+  --line: rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
   align-items: center;
-  position: relative;
-  z-index: 1;
+  min-height: 100svh;
+  padding: calc(var(--header-height) + 1.5rem) var(--pad) clamp(3rem, 8vw, 6rem);
+  background: var(--ink);
+  color: var(--fg);
 }
 
 .cv-toolbar {
-  width: 100%;
-  max-width: 210mm;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 210mm;
   margin-bottom: 1.5rem;
 }
 
-/* Era un link di solo testo ("Back to site"); ora un bottone pillola con
-   icona X, in linea con lo stile .btn del resto del sito invece di un
-   semplice testo sottolineato al passaggio del mouse. */
-.cv-close-btn {
-  padding: 0.6rem 1.1rem 0.6rem 0.9rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.85rem;
-  gap: 0.45rem;
-}
-
-.cv-close-btn svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
 .cv-sheet {
-  background: #ffffff;
-  color: #10131c;
+  --fg: var(--on-paper);
+  --muted: var(--on-paper-muted);
+  --line: rgba(20, 21, 26, 0.14);
   width: 100%;
   max-width: 210mm;
   min-height: 297mm;
-  padding: 18mm 16mm;
-  border-radius: 20px;
-  box-shadow: 0 40px 90px -40px rgba(10, 15, 30, 0.5);
+  padding: clamp(1.75rem, 6vw, 18mm) clamp(1.25rem, 5vw, 16mm);
+  border-radius: var(--sheet);
+  background: var(--paper);
+  color: var(--fg);
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.7);
+  animation: cv-rise 0.8s var(--ease-out) both;
+}
+
+.cv-sheet ::selection {
+  background: color-mix(in oklch, var(--blue) 25%, transparent);
+  color: var(--on-paper);
+}
+
+@keyframes cv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cv-header {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .cv-header h1 {
   margin: 0;
-  font-size: 1.75rem;
-  color: #10131c;
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 2.9rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .cv-tagline {
-  margin: 0.3rem 0;
-  color: #2f5fe0;
-  font-weight: 600;
+  margin: 0.5rem 0 0.9rem;
+  font-family: var(--voice);
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--blue-deep);
 }
 
 .cv-contact {
-  margin: 0.25rem 0 0;
-  font-size: 0.875rem;
-  color: #565f80;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .cv-section {
-  margin-top: 1.6rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cv-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
 .cv-section h2 {
-  color: #10131c;
-  border-bottom: 1px solid #e4e7f4;
-  padding-bottom: 0.3rem;
-  margin: 0 0 0.85rem;
-  font-size: 1.05rem;
+  margin: 0 0 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cv-section p {
+  margin: 0 0 0.5rem;
+  font-size: 0.975rem;
+  line-height: 1.6;
+}
+
+.cv-section p:last-child {
+  margin-bottom: 0;
+}
+
+.cv-section strong {
+  font-weight: 600;
 }
 
 .cv-entry {
-  margin-bottom: 0.85rem;
+  margin-bottom: 1.1rem;
+}
+
+.cv-entry:last-child {
+  margin-bottom: 0;
 }
 
 .cv-entry h3 {
   margin: 0;
-  font-size: 1rem;
-  color: #10131c;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .cv-meta {
-  margin: 0.15rem 0 0.4rem;
-  font-size: 0.875rem;
-  color: #565f80;
+  margin: 0.2rem 0 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.75rem !important;
+  letter-spacing: 0.02em;
+  color: var(--muted);
 }
 
-/* Su schermi piccoli, il padding fisso in mm (pensato per il foglio A4
-   stampato) lasciava pochissima larghezza utile al testo — es. su un
-   telefono da 375px restavano ~230px di contenuto, con wrapping
-   eccessivo. Qui si usano unità relative al viewport invece che mm, per
-   lasciare più spazio al testo mentre si resta leggibili. */
-@media (max-width: 767px) {
-  .cv-page {
-    padding: calc(var(--header-height) + 1.25rem) 0.5rem 2.5rem;
+.cv-entry ul {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.cv-entry li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.cv-entry li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  width: 0.45rem;
+  height: 1px;
+  background: currentColor;
+}
+
+/* Su schermo largo: etichetta mono a sinistra, contenuto a destra, come le
+   tabelle della home. */
+@media (min-width: 760px) {
+  .cv-section {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    column-gap: 2rem;
   }
 
+  .cv-section > * {
+    grid-column: 2;
+  }
+
+  .cv-section > h2 {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    margin: 0.2rem 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .cv-sheet {
-    border-radius: 14px;
-    padding: 1.5rem 1.1rem;
-  }
-
-  .cv-header h1 {
-    font-size: 1.4rem;
+    animation: none;
   }
 }
 
@@ -116,18 +195,32 @@
     display: none !important;
   }
 
+  body,
   .cv-page {
-    background: #fff;
+    background: #ffffff;
+  }
+
+  .cv-page {
     padding: 0;
     min-height: auto;
   }
 
   .cv-sheet {
-    box-shadow: none;
-    border-radius: 0;
-    width: auto;
+    max-width: none;
     min-height: auto;
     padding: 0;
+    border-radius: 0;
+    background: #ffffff;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .cv-section {
+    display: block;
+  }
+
+  .cv-entry {
+    break-inside: avoid;
   }
 
   @page {

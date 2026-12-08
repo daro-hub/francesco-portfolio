@@ -6,8 +6,9 @@ import { cvProjects, formatPeriod, shortRepoUrl } from "@/lib/cvFormat";
 import { CvDownloadButton } from "@/components/cv/CvDownloadButton";
 import "./cv.css";
 
+// il layout aggiunge già " — Nome Cognome" con il suo template
 export const metadata: Metadata = {
-  title: `${content.personal.fullName} — CV`,
+  title: "CV",
 };
 
 function CloseIcon() {
@@ -22,7 +23,7 @@ export default function CvPage() {
   return (
     <main className="cv-page">
       <div className="cv-toolbar no-print">
-        <Link href="/" className="btn btn-secondary cv-close-btn">
+        <Link href="/" className="back-link">
           <CloseIcon />
           {dictionary.cv.back}
         </Link>

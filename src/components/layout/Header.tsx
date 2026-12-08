@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { dictionary } from "@/i18n";
 import { content } from "@/resources/content";
-import { ThemeToggle } from "./ThemeToggle";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { ArrowUpRightIcon, LogoMark } from "@/components/icons";
 
@@ -40,19 +39,23 @@ export function Header() {
   const active = useActiveSection(isHome ? sectionIds : noSections);
   const headerRef = useRef<HTMLElement>(null);
 
-  // Home: header trasparente sopra la hero, pieno dopo; il bottone "See CV"
-  // dell'header compare solo quando quello della hero è uscito di scena.
+  // Header trasparente sul foglio d'apertura, pieno dopo. Sulla home la
+  // sentinella è la riga in fondo alla hero (e da lì compare anche il "See CV"
+  // dell'header); sulle altre pagine basta aver iniziato a scorrere.
   useEffect(() => {
-    if (!isHome) return;
+    if (!isHome) {
+      const onScroll = () => setPastHero(window.scrollY > 24);
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onScroll);
+    }
     const hero = document.getElementById("top");
     if (!hero) return;
     const observer = new IntersectionObserver(
       ([entry]) => setPastHero(!entry.isIntersecting),
       { rootMargin: "-80px 0px 0px 0px", threshold: 0 },
     );
-    // la sentinella è la riga in fondo alla hero: finché si vede, siamo nella hero
-    const sentinel = hero.querySelector(".hero-bar") ?? hero;
-    observer.observe(sentinel);
+    observer.observe(hero.querySelector(".hero-bar") ?? hero);
     return () => observer.disconnect();
   }, [isHome]);
 
@@ -84,13 +87,10 @@ export function Header() {
     };
   }, [menuOpen]);
 
-  const headerClass = [
-    "site-header",
-    isHome ? "is-home" : "",
-    isHome && (pastHero || menuOpen) ? "is-solid" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const headerClass = `site-header${pastHero || menuOpen ? " is-solid" : ""}`;
+  // Sulla /cv il bottone sarebbe un link alla pagina stessa.
+  const showCv = pathname !== "/cv" && pathname !== "/cv/";
+  const cvVisible = !isHome || pastHero;
 
   return (
     <header className={headerClass} ref={headerRef}>
@@ -122,15 +122,12 @@ export function Header() {
       )}
 
       <div className="site-header-actions">
-        {/* Sulla home le sezioni hanno colori propri (scure e chiare alternate):
-            il tema non cambierebbe nulla, quindi il controllo c'è solo altrove. */}
-        {!isHome && <ThemeToggle />}
-        {isHome && (
+        {showCv && (
           <Link
             href="/cv"
-            className={`header-cv${pastHero ? " is-visible" : ""}`}
-            tabIndex={pastHero ? undefined : -1}
-            aria-hidden={pastHero ? undefined : true}
+            className={`header-cv${cvVisible ? " is-visible" : ""}`}
+            tabIndex={cvVisible ? undefined : -1}
+            aria-hidden={cvVisible ? undefined : true}
           >
             {dictionary.hero.ctaResume}
             <ArrowUpRightIcon />

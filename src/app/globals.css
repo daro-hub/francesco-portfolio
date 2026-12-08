@@ -1,91 +1,50 @@
+/* ==================================================================== */
+/* Sistema condiviso da tutte le pagine (DESIGN.md): due basi, inchiostro */
+/* e carta, un accento blu; sezioni che salgono una sull'altra come       */
+/* fogli. Gli stili propri di una pagina stanno accanto alla pagina.      */
+/* ==================================================================== */
+
 :root {
   --font-body: var(--font-sans), "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: var(--font-display), "Space Grotesk", var(--font-body);
+  --mono: var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --voice: var(--font-voice), Georgia, serif;
 
-  /* Dark is the primary experience: near-black ground, blue as the one accent. */
-  --color-bg: #0a0a10;
-  --color-bg-secondary: #12121b;
-  --color-surface: rgba(255, 255, 255, 0.045);
-  --color-surface-strong: rgba(255, 255, 255, 0.07);
-  --color-text: #eef0f7;
-  --color-text-muted: #9aa3c2;
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-border-strong: rgba(255, 255, 255, 0.16);
-  --color-dot: rgba(255, 255, 255, 0.09);
+  --ink: #0b0c10;
+  --ink-2: #16181f;
+  --paper: #f1eee6;
+  --paper-2: #e6e1d5;
+  --blue: #3b5bff;
+  --blue-deep: #2a45e0;
+  --on-ink: #eef0f5;
+  --on-ink-muted: #a4aaba;
+  --on-paper: #14151a;
+  --on-paper-muted: #575a62;
 
-  --color-accent: #3b6bff;
-  --color-accent-soft: rgba(59, 107, 255, 0.14);
-  --color-accent-contrast: #ffffff;
-
-  --color-bg-elevated: rgba(255, 255, 255, 0.05);
   --header-height: 4.75rem;
-  --max-width: 72rem;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-pill: 999px;
-}
+  --pad: clamp(1.25rem, 5vw, 4rem);
+  --sheet: clamp(1.5rem, 3vw, 2.5rem);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-[data-theme="light"] {
-  --color-bg: #f4f6fd;
-  --color-bg-secondary: #e9edfb;
-  --color-surface: #ffffff;
-  --color-surface-strong: #ffffff;
-  --color-text: #10131c;
-  --color-text-muted: #565f80;
-  --color-border: rgba(16, 19, 28, 0.09);
-  --color-border-strong: rgba(16, 19, 28, 0.16);
-  --color-dot: rgba(16, 19, 28, 0.07);
-
-  --color-accent: #2f5fe0;
-  --color-accent-soft: rgba(47, 95, 224, 0.1);
-  --color-accent-contrast: #ffffff;
-
-  --color-bg-elevated: #ffffff;
+  color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html {
-  color-scheme: dark;
-}
-
-html[data-theme="light"] {
-  color-scheme: light;
-}
-
-/* Superfici del browser tematizzate dalla palette. */
-::selection {
-  background: color-mix(in oklch, var(--color-accent) 40%, transparent);
-  color: var(--color-text);
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-
 html,
 body {
-  height: 100%;
   margin: 0;
   padding: 0;
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--ink);
+  color: var(--on-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  caret-color: var(--color-accent);
-  /* Era 0.25s: il cambio dark/light sembrava uno scatto secco invece di
-     una dissolvenza. 0.6s resta percepibile come "animazione" senza
-     sembrare lento ad aspettare. */
-  transition: background-color 0.6s ease, color 0.6s ease;
-  position: relative;
+  caret-color: var(--blue);
 }
 
 h1,
@@ -109,64 +68,283 @@ ol {
   padding: 0;
 }
 
-/* -------------------------------------------------------------------- */
-/* Aurora background — soft blurred blobs behind everything              */
-/* -------------------------------------------------------------------- */
-
-.bg-aurora {
-  position: fixed;
-  inset: 0;
-  /* Negative z-index: a positioned element with z-index 0 paints ABOVE
-     ordinary static in-flow content in the same stacking context, which
-     put the blobs on top of the page instead of behind it. Negative keeps
-     it behind everything without needing to promote every section. */
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  /* Dot grid texture, sits behind the blobs (painted after in DOM order). */
-  background-image: radial-gradient(var(--color-dot) 1px, transparent 1.4px);
-  background-size: 22px 22px;
+::selection {
+  background: color-mix(in oklch, var(--blue) 45%, transparent);
+  color: #ffffff;
 }
 
-.blob {
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only {
   position: absolute;
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.24;
-  transition: opacity 0.25s ease;
-}
-
-.blob-1 {
-  width: 46rem;
-  height: 46rem;
-  background: #3b6bff;
-  top: -16rem;
-  left: -12rem;
-}
-
-.blob-2 {
-  width: 38rem;
-  height: 38rem;
-  background: #7c6cf6;
-  top: 20rem;
-  right: -14rem;
-  opacity: 0.14;
-}
-
-/* Il terzo blob (teal) è stato rimosso: tre macchie colorate diverse
-   leggevano come troppo "gradient", meno professionale. Due toni della
-   stessa famiglia blu/viola, molto tenui, bastano a dare profondità. */
-
-[data-theme="light"] .blob {
-  opacity: 0.08;
-}
-
-[data-theme="light"] .blob-2 {
-  opacity: 0.05;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* -------------------------------------------------------------------- */
-/* Header — pill nav                                                     */
+/* Superfici: ogni sezione porta i suoi colori di testo e di linea       */
+/* -------------------------------------------------------------------- */
+
+.h-ink {
+  --fg: var(--on-ink);
+  --muted: var(--on-ink-muted);
+  --line: rgba(255, 255, 255, 0.12);
+  --accent-text: #8ea2ff;
+  background: var(--ink);
+  color: var(--fg);
+}
+
+.h-paper {
+  --fg: var(--on-paper);
+  --muted: var(--on-paper-muted);
+  --line: rgba(20, 21, 26, 0.14);
+  --accent-text: var(--blue-deep);
+  background: var(--paper);
+  color: var(--fg);
+}
+
+/* Sul blu il testo è bianco: l'inchiostro scuro qui non arriva a 4,5:1. */
+.h-blue {
+  --fg: #ffffff;
+  --muted: #ffffff;
+  --line: rgba(255, 255, 255, 0.35);
+  --accent-text: #ffffff;
+  background: var(--blue);
+  color: var(--fg);
+}
+
+.h-paper ::selection {
+  background: color-mix(in oklch, var(--blue) 25%, transparent);
+  color: var(--on-paper);
+}
+
+.h-blue ::selection {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* Passaggio tra due fondi: la sezione successiva sale come un foglio con gli
+   angoli tondi sopra la precedente, mai un taglio dritto. */
+.h-sec {
+  position: relative;
+  padding-block: clamp(5rem, 11vw, 9.5rem);
+  scroll-margin-top: calc(var(--header-height) - var(--sheet));
+}
+
+.h-sec + .h-sec {
+  margin-top: calc(var(--sheet) * -1);
+  border-radius: var(--sheet) var(--sheet) 0 0;
+}
+
+.h-wrap {
+  width: min(100% - 2 * var(--pad), 76rem);
+  margin-inline: auto;
+}
+
+/* Titoli: grottesca pesante, chiusa in corsivo editoriale. */
+.h-title {
+  max-width: 17ch;
+  margin: 0 0 clamp(2.5rem, 5vw, 4.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 1.25rem + 5vw, 5.75rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.h-title em {
+  font-family: var(--voice);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+}
+
+.h-intro {
+  max-width: 60ch;
+  margin: calc(clamp(2.5rem, 5vw, 4.5rem) * -0.5) 0 clamp(2.5rem, 5vw, 4rem);
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* Segnaletica: l'unico posto del monospace maiuscolo. */
+.h-sign {
+  margin: 0 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Riga di stato mono in fondo a un foglio d'apertura. */
+.h-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding: 1.25rem 0 calc(1.25rem + var(--sheet));
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Piè di pagina mono, in fondo all'ultimo foglio. */
+.h-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: clamp(5rem, 10vw, 8rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.h-foot a {
+  margin-left: auto;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Link di ritorno in segnaletica, con la freccia che arretra. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.back-link svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.back-link:hover {
+  color: var(--fg);
+}
+
+.back-link:hover svg {
+  transform: translateX(-3px);
+}
+
+/* -------------------------------------------------------------------- */
+/* Pulsanti a pillola, con la freccia ↗ dove portano fuori               */
+/* -------------------------------------------------------------------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease-out),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.pill svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  transition: transform 0.25s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    transform: translateY(-2px);
+  }
+
+  .pill:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+.pill:active {
+  transform: scale(0.97);
+}
+
+.pill:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.pill-primary {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.pill-primary:hover {
+  background: #4d6bff;
+}
+
+.pill-ghost {
+  border-color: var(--line);
+  color: var(--fg);
+}
+
+.pill-ghost:hover {
+  border-color: var(--fg);
+}
+
+.pill-dark {
+  background: var(--on-paper);
+  color: var(--paper);
+}
+
+.pill-light {
+  background: #ffffff;
+  color: var(--blue-deep);
+}
+
+.pill-outline {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+}
+
+.pill-outline:hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* -------------------------------------------------------------------- */
+/* Header: trasparente sul foglio d'apertura, inchiostro con blur dopo   */
 /* -------------------------------------------------------------------- */
 
 .site-header {
@@ -174,20 +352,26 @@ ol {
   top: 0;
   left: 0;
   right: 0;
-  height: var(--header-height);
   z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  height: var(--header-height);
   padding: 0 1.5rem;
-  /* Non trasparente: a scorrimento il contenuto sotto (testo, card) resta
-     visibile dietro i link della nav se lo sfondo non copre a sufficienza —
-     il blur da solo non basta senza una base di colore sotto. */
-  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--color-border);
-  transition: background-color 0.6s ease, border-color 0.6s ease;
+  color: var(--on-ink);
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    backdrop-filter 0.35s ease;
+}
+
+.site-header.is-solid {
+  background: rgba(11, 12, 16, 0.82);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
 }
 
 .site-logo {
@@ -199,7 +383,7 @@ ol {
   font-size: 1.05rem;
   letter-spacing: 0.03em;
   text-decoration: none;
-  color: var(--color-text);
+  color: var(--on-ink);
 }
 
 .site-logo svg {
@@ -210,29 +394,31 @@ ol {
   display: none;
   gap: 4px;
   padding: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .site-nav a {
   padding: 0.55rem 1.1rem;
-  border-radius: var(--radius-pill);
+  border-radius: 999px;
   text-decoration: none;
   font-size: 0.85rem;
   font-weight: 500;
-  color: var(--color-text-muted);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  color: var(--on-ink-muted);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .site-nav a:hover {
-  color: var(--color-text);
-  background: var(--color-surface-strong);
+  color: var(--on-ink);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .site-nav a.active {
-  color: var(--color-text);
-  background: var(--color-accent-soft);
+  color: #ffffff;
+  background: rgba(59, 91, 255, 0.35);
 }
 
 .site-header-actions {
@@ -248,23 +434,19 @@ ol {
   gap: 4px;
   width: 2.4rem;
   height: 2.4rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
   cursor: pointer;
 }
 
+/* align-items: stretch di default: il margine laterale decide la lunghezza
+   visibile delle barre dell'hamburger. */
 .menu-toggle span {
-  /* .menu-toggle is a column flex container with the default
-     align-items: stretch, so each span stretches to the button's full
-     available width minus its own horizontal margin. 8px of margin on
-     each side left only ~8px of visible bar inside a 38px button —
-     three short stubs instead of proper hamburger lines. 3px leaves
-     real bars while still inset from the button's edges. */
   display: block;
   height: 2px;
   margin: 0 3px;
-  background: var(--color-text);
+  background: var(--on-ink);
   border-radius: 1px;
 }
 
@@ -276,35 +458,72 @@ ol {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  /* --color-bg-elevated is a near-transparent tint (5% white in dark
-     mode) meant for subtle surfaces sitting *within* the normal page
-     flow — used here, it let the hero heading behind the menu bleed
-     straight through the nav links. This is an overlay meant to cover
-     the page, so it needs an actually solid, theme-aware background;
-     --color-bg-secondary is already that (opaque in both themes). */
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 0.5rem;
   margin-top: 0.5rem;
-  box-shadow: 0 20px 45px -20px rgba(10, 15, 30, 0.4);
+  padding: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: var(--ink-2);
+  box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.6);
 }
 
 .site-nav-mobile a {
   padding: 0.75rem 1rem;
-  text-decoration: none;
+  border-radius: 12px;
   font-weight: 500;
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
+  color: var(--on-ink);
+  text-decoration: none;
 }
 
 .site-nav-mobile a:hover {
-  background: var(--color-surface);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .site-nav-mobile a.active {
-  background: var(--color-accent-soft);
-  color: var(--color-text);
+  background: rgba(59, 91, 255, 0.35);
+}
+
+/* Il bottone "See CV" dell'header: sulla home compare solo quando la hero è
+   passata, altrove è sempre visibile. */
+.header-cv {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s var(--ease-out),
+    background-color 0.2s ease;
+}
+
+.header-cv:hover {
+  background: #4d6bff;
+}
+
+.header-cv svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.header-cv.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@media (min-width: 560px) {
+  .header-cv {
+    display: inline-flex;
+  }
 }
 
 @media (min-width: 900px) {
@@ -316,203 +535,32 @@ ol {
     display: none;
   }
 
-  /* Rete di sicurezza puramente CSS: anche se lo stato React menuOpen
-     resta "true" (es. aperto sotto i 768px, poi finestra ridimensionata
-     sopra senza che l'effetto di chiusura in Header.tsx sia ancora
-     scattato), la tendina non deve mai poter apparire qui, dove il
-     bottone che la controlla è già nascosto. */
+  /* Rete di sicurezza: anche se lo stato React resta "aperto" dopo un
+     ridimensionamento, la tendina non appare dove il suo bottone è nascosto. */
   .site-nav-mobile {
     display: none;
   }
 }
 
-/* -------------------------------------------------------------------- */
-/* Theme toggle                                                          */
-/* -------------------------------------------------------------------- */
-
-.theme-toggle {
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text);
-  transition: background-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
-}
-
-.theme-toggle:hover {
-  background: var(--color-surface-strong);
-  transform: translateY(-1px);
-}
-
-.theme-toggle svg {
-  width: 1.15rem;
-  height: 1.15rem;
-  transition: transform 0.3s ease;
-}
-
-.theme-toggle:hover svg {
-  transform: rotate(12deg);
-}
-
-/* -------------------------------------------------------------------- */
-/* Buttons                                                               */
-/* -------------------------------------------------------------------- */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.85rem 1.75rem;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-
-.btn svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-left: 0.5rem;
-}
-
-.btn-lg {
-  min-height: 3.25rem;
-  padding: 0.85rem 1.6rem;
-  font-size: 1rem;
-}
-
-.btn:active {
-  transform: scale(0.97);
-}
-
-.btn-primary {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  box-shadow: 0 16px 40px -12px rgba(59, 107, 255, 0.55);
-}
-
-.btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 20px 45px -12px rgba(59, 107, 255, 0.65);
-}
-
-.btn-secondary {
-  background: var(--color-surface);
-  border-color: var(--color-border);
-  color: var(--color-text);
-}
-
-.btn-secondary:hover {
-  background: var(--color-surface-strong);
-}
-
-/* -------------------------------------------------------------------- */
-/* Glass card — the base surface for grouped content                     */
-/* -------------------------------------------------------------------- */
-
-.glass-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 30px 70px -40px rgba(10, 15, 30, 0.5);
-}
-
-/* -------------------------------------------------------------------- */
-/* Shared — usato dalla pagina di dettaglio progetto                     */
-/* -------------------------------------------------------------------- */
-
-/* Tile dell'icona progetto: tinta del progetto (--project-icon-color, da
-   content.ts) su fondo e bordo tenui. */
-.project-icon {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 0.85rem;
-  color: var(--project-icon-color);
-  background: color-mix(in srgb, var(--project-icon-color) 18%, transparent);
-  border: 1px solid color-mix(in srgb, var(--project-icon-color) 40%, transparent);
-}
-
-.project-icon svg {
-  width: 58%;
-  height: 58%;
-  stroke-width: 1.8;
-}
-
-/* In light mode le tinte chiare (rosa, verde, ambra) su fondo bianco perdono
-   contrasto: scuriscile un po' mantenendo la stessa tonalità. */
-[data-theme="light"] .project-icon {
-  color: color-mix(in srgb, var(--project-icon-color) 78%, #000);
-}
-
-.project-icon-lg {
-  width: 3.4rem;
-  height: 3.4rem;
-  border-radius: 1.05rem;
-}
-
-.project-tags {
+/* 404: un solo foglio a tutta altezza. */
+.not-found {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1.1rem;
+  align-items: center;
+  min-height: 100svh;
+  padding-top: calc(var(--header-height) + 2rem);
 }
 
-.project-tags li {
-  font-size: 0.75rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-}
-
-/* Badge di maturità del progetto (MVP, prototipo): volutamente neutro, non un
-   claim di successo ma un'etichetta onesta. */
-.project-status {
-  display: inline-block;
-  align-self: flex-start;
-  margin: 0 0 0.9rem;
-  padding: 0.25rem 0.7rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-}
-
-.placeholder {
-  color: var(--color-text-muted);
-  font-style: italic;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .pill svg,
+  .back-link svg,
+  .header-cv {
+    transition: none;
+  }
 }
 
 @media print {
-  .site-header,
-  .bg-aurora {
+  .site-header {
     display: none !important;
   }
 }

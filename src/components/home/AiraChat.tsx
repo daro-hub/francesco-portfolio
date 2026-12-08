@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { dictionary } from "@/i18n";
+import "./aira.css";
 
 const chat = dictionary.projects.chat;
 const total = chat.messages.length;

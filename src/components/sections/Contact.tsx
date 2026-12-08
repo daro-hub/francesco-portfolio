@@ -41,7 +41,7 @@ export function Contact() {
           </a>
         </div>
 
-        <footer className="contact-foot">
+        <footer className="h-foot">
           <span>
             © {year} {fullName}
           </span>
