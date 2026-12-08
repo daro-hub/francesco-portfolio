@@ -4,31 +4,21 @@ import { AmuseApp } from "@/components/sections/AmuseApp";
 import { Projects } from "@/components/sections/Projects";
 import { Experience } from "@/components/sections/Experience";
 import { Education } from "@/components/sections/Education";
-import { SectionDots } from "@/components/layout/SectionDots";
-import { ScrollContainer } from "@/components/layout/ScrollContainer";
-import { dictionary } from "@/i18n";
+import { Contact } from "@/components/sections/Contact";
+import "./home.css";
 
-const sections = [
-  { id: "top", label: "Home" },
-  { id: "about", label: dictionary.nav.about },
-  { id: "amuse-app", label: dictionary.nav.amuseApp },
-  { id: "projects", label: dictionary.nav.projects },
-  { id: "experience", label: dictionary.nav.experience },
-  { id: "education", label: dictionary.nav.education },
-];
-
+// Scroll libero, sezioni a fondi alternati (scuro, chiaro, accento in fondo)
+// che si sovrappongono come fogli: vedi DESIGN.md.
 export default function HomePage() {
   return (
-    <>
-      <ScrollContainer>
-        <Hero />
-        <About />
-        <AmuseApp />
-        <Projects />
-        <Experience />
-        <Education />
-      </ScrollContainer>
-      <SectionDots sections={sections} />
-    </>
+    <main className="home">
+      <Hero />
+      <About />
+      <AmuseApp />
+      <Projects />
+      <Experience />
+      <Education />
+      <Contact />
+    </main>
   );
 }

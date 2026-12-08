@@ -2,129 +2,61 @@
 
 <!-- impeccable:design-schema 1 -->
 
-## World
+Direzione attuale della home dall'08/12/2026, pensata con le skill impeccable, design-taste-frontend e awesome-design e con le regole landing di `progetti-personali/design.md` §13. Le pagine `/cv` e `/projects/[slug]` restano nel mondo precedente ("Aurora", vedi in fondo).
 
-**Aurora Gradient.** Superficie dark-first: fondo quasi-nero con nuvole
-sfocate blu/violetto/teal fisse dietro tutti i contenuti, card in "vetro"
-(sfondo translucido + blur), pill per nav/bottoni/badge. Angoli morbidi
-ovunque, nessuna griglia, nessun hairline, nessun bordo laterale/top come
-accento decorativo.
+## Concetto
 
-Direzione **pinnata direttamente dall'utente** (tema scuro, colore
-secondario blu, linee morbide senza griglie, font più espressivi), dopo
-revisione di 3 comp HTML mostrati in chat (Midnight Glass / Aurora
-Gradient / Calm Ink). Scelta: Aurora Gradient (mock 2). Sostituisce la
-direzione precedente ("Datasheet / scheda tecnica") shippata in questa
-stessa sessione — vedi nota "Storia" più sotto.
+**"The whole stack."** Francesco lavora dal terminale di pagamento al modello linguistico, e la pagina lo mostra con un oggetto: la pila dei cinque livelli nell'hero (Hardware, Backend, Web, Mobile, AI). Il resto è un CV editoriale da leggere scorrendo.
 
-## Palette
+## Scroll
 
-| Ruolo | Dark (default) | Light |
-|---|---|---|
-| `--color-bg` | `#0A0A10` | `#F4F6FD` |
-| `--color-bg-secondary` | `#12121B` | `#E9EDFB` |
-| `--color-surface` (glass) | `rgba(255,255,255,.045)` | `#FFFFFF` |
-| `--color-text` | `#EEF0F7` | `#10131C` |
-| `--color-text-muted` | `#9AA3C2` | `#565F80` |
-| `--color-accent` | `#3B6BFF` | `#2F5FE0` |
+È lo scroll nativo del documento. Non c'è un contenitore né `scroll-snap`, e non c'è JS che blocchi lo scroll. Le sezioni si sovrappongono come fogli: `.h-sec + .h-sec` sale di `--sheet` con gli angoli superiori arrotondati. La sezione attiva nella nav viene da un IntersectionObserver sulla linea centrale del viewport (`hooks/useActiveSection.ts`).
 
-Blob di sfondo (solo decorativi, `position: fixed`, `filter: blur(90px)`):
-blu `#3B6BFF`, violetto `#7C6CF6`, teal `#2FD4C8`, opacità ridotta in light
-mode.
+## Palette (`app/home.css`, token su `.home`)
 
-## Type
+| Ruolo | Valore |
+|---|---|
+| `--ink` (fondo scuro) | `#0b0c10` |
+| `--paper` (fondo chiaro, caldo) | `#f1eee6` |
+| `--blue` (accento) | `#3b5bff` |
+| testo su ink / muted | `#eef0f5` / `#a4aaba` |
+| testo su paper / muted | `#14151a` / `#575a62` |
 
-- **Space Grotesk** (`--font-display`) — titoli, logo, valori statistiche.
-  Grottesca geometrica bold, carattere "da prodotto", non generica.
-- **Inter** (`--font-body`) — corpo, nav, UI.
-- **Newsreader italic** (`--font-voice`) — solo la tagline dell'hero
-  (`.hero-tagline`). Contrasto editoriale/caldo contro il display bold
-  geometrico, aggiunto in una sessione successiva su richiesta di
-  arricchire la prima schermata.
+Ci sono due basi e un accento. Le sezioni alternano i fondi: Hero ink, About paper, amuseapp ink, Projects paper, Experience ink, Education paper, e Contact usa il blu pieno. Su blu il testo è bianco, perché ink su blu arriva solo a circa 3,8:1. Ogni superficie (`.h-ink`, `.h-paper`, `.h-blue`) definisce `--fg`, `--muted`, `--line` e `--accent-text`. Sulla home lo sfondo "aurora" è spento.
 
-## Component language
+## Tipografia
 
-- **Radius:** pill (999px) per nav/bottoni/badge/tag; 16-24px per le card.
-  Nessun elemento a spigolo vivo.
-- **Card:** `.glass-card` — sfondo translucido, `backdrop-filter: blur`,
-  bordo sottile, ombra soffusa. Nessun bordo laterale/top colorato spesso
-  (pattern "side-tab" — rimosso esplicitamente dal detector durante questa
-  build, vedi Stato di finitura).
-- **Nav:** pillola con link interni arrotondati, stato hover con sfondo
-  soffuso.
-- **Indice di sezione:** `.section-index` — puntini circolari con alone
-  (`box-shadow`) blu sullo stato attivo, sostituiscono qualsiasi indice
-  testuale/mono.
-- **Bottoni:** `.btn-primary` pieno blu con ombra glow; `.btn-secondary`
-  vetro con bordo sottile.
-- **Interazione:** transizioni morbide (150-250ms `ease`), mai scatti
-  secchi.
+- **Space Grotesk** per titoli e nome, a dimensioni esagerate: nome fino a 9rem, titoli fino a 5,75rem.
+- **Newsreader corsivo** per la seconda metà di ogni titolo (`<em>`, tinta `--accent-text`) e per la seconda riga del nome. È lo stesso schema in tutta la pagina.
+- **Inter** per il corpo.
+- **JetBrains Mono** per la segnaletica: indici "01 / 04", "L5", barra di stato, etichette, chip delle fonti. Sempre maiuscolo e piccolo (`.h-sign`).
 
-## Scroll e prima schermata (rifinitura post-ship)
+## Componenti
 
-- **Scroll a blocchi:** `#scroll-container` (`height:100dvh; overflow-y:auto;
-  scroll-snap-type:y proximity`) avvolge le sezioni della home; ogni
-  `.doc-section` ha `scroll-snap-align:start` e `min-height:100dvh`.
-  `proximity` e non `mandatory`: su schermi piccoli About/Education possono
-  superare un viewport, e `mandatory` intrappolerebbe lo scroll rimbalzando
-  indietro prima di finire di leggere. La pagina `/cv` non è coinvolta
-  (resta scroll libero, è un documento stampabile).
-- **Fix z-index blob:** `.bg-aurora` (i blob di sfondo) era a `z-index:0`,
-  che in CSS lo faceva dipingere SOPRA alle sezioni statiche (non
-  posizionate) della pagina, rendendo meno leggibile testo/card nell'angolo
-  in alto a sinistra dove il blob è più denso. Corretto a `z-index:-1`
-  (i discendenti a z-index negativo dipingono sempre dietro al contenuto
-  non posizionato in un contesto di stacking).
-- **Ritratto hero:** `.hero-avatar` — se `content.personal.photo` è
-  assente, placeholder circolare (bordo tratteggiato, icona immagine,
-  iniziali in filigrana, etichetta "Photo coming soon"); diventa una foto
-  reale (`object-fit:cover`) non appena il campo viene compilato.
-- **Scroll cue:** piccolo indicatore animato in fondo alla hero (nascosto
-  sotto 640px per non affollare lo schermo mobile), segnala che c'è altro
-  sotto ora che la pagina scrolla a blocchi.
+- **Hero:** nome su due righe con ingresso dal basso (una sola volta), frase, due pill ("See CV" primario, "Email me" ghost). Accanto c'è la **pila** (`components/home/HeroStack.tsx`), l'interazione firma: sale da sola un livello ogni 3,2 s con una barra di avanzamento e si ferma appena il visitatore la tocca col puntatore, col clic o col focus. In fondo c'è la barra di stato mono (luogo, ruolo, disponibilità, scroll).
+- **Header:** trasparente sopra l'hero, ink con blur dopo. Fuori dall'hero compare un pill fisso "See CV". Sulla home non c'è il toggle del tema, perché la pagina ha già i suoi fondi.
+- **About:** foto 4:5 sticky e intro con testo "acceso" parola per parola durante lo scroll (`LitText`, CSS `animation-timeline: view()` dietro `@supports`). Sotto due colonne e le skill come tabella a righe.
+- **amuseapp, Experience, Education:** righe editoriali con indice mono, nome, descrizione e stack come testo. Non ci sono card.
+- **Projects:** il flagship (Second Brain) ha accanto una chat di esempio con Aira in HTML vero (`AiraChat`): parte quando entra nel viewport, con i puntini di scrittura e i chip delle fonti. Il layout è fisso dall'inizio, quindi non sposta nulla. Gli altri progetti sono righe-link con sottolineatura disegnata e freccia che ruota.
+- **Contact:** foglio blu con la mail gigante e un bottone Copia, pill a link (CV, LinkedIn, GitHub, telefono) e un footer mono.
+- **Pill:** `pill-primary`, `-ghost`, `-dark`, `-light`, `-outline`, con la freccia ↗ dove porta fuori.
 
-Dark è il tema di default e l'esperienza primaria (`data-theme="dark"` su
-`<html>`, impostato anche nello script di init pre-idratazione). Il toggle
-chiaro/scuro resta disponibile con una controparte light coerente (stesso
-accento blu, blob a opacità ridotta).
+## Movimento
 
-## Lingua
+- Ci sono un ingresso nell'hero e due momenti: la pila e la chat.
+- Ci sono micro-animazioni all'hover su righe e pill.
+- Easing `cubic-bezier(.22,1,.36,1)`.
+- Con `prefers-reduced-motion` tutto è statico: la pila non avanza, la chat è già completa e il testo è già acceso.
 
-Tutto il testo visibile (UI, nav, contenuti placeholder in
-`src/resources/content.ts`) è in inglese.
+## Pagine secondarie (mondo "Aurora")
 
-## Pagina /cv
+`/cv` e `/projects/[slug]` usano ancora `globals.css`: fondo scuro con nuvole sfocate blu/violetto/teal, card in vetro (`.glass-card`) e bottoni `.btn*`, con il toggle chiaro/scuro. La pagina `/cv` è una card bianca fissa per la stampa A4. Allinearle alla home è un passo possibile, non ancora fatto.
 
-Stessa identità (accento blu, angoli morbidi, ombra soffusa) ma card bianca
-fissa (non legata al tema) per garanzia di stampa A4 leggibile in qualunque
-condizione.
+## Storia
 
-## Storia di questa build
+1. "Datasheet / scheda tecnica", sostituita subito.
+2. "Aurora Gradient", con scroll a blocchi `scroll-snap`.
+3. Rifinitura del 08/12/2026 sullo stesso mondo.
+4. Redesign completo della home del 08/12/2026 (questo documento), con scroll libero e struttura nuova a parità di contenuti.
 
-Questa è la **seconda direzione** shippata in sessione sullo stesso
-progetto. La prima ("Datasheet / scheda tecnica", scelta tramite il
-processo standard `concept-seed` della skill) è stata sostituita
-integralmente su richiesta esplicita dell'utente prima ancora di essere
-revisionata — l'utente ha pinnato tema scuro + blu + linee morbide + font
-più espressivi, mostrando la direzione voluta tramite 3 comp di confronto.
-Nessun elemento della direzione precedente è stato conservato nel CSS/nei
-componenti (rewrite completo), in linea con "brief-pinned beats the roll".
-
-## Provenance
-
-Nessun asset raster generato (nessun tool di generazione immagini
-disponibile in sessione). I 3 comp di confronto mostrati all'utente erano
-file HTML statici temporanei (`/tmp/portfolio-mock-*.html`), rimossi a fine
-sessione — non fanno parte del build finale.
-
-## Stato di finitura
-
-Verifica visiva manuale nel browser pane (desktop, mobile, light/dark) al
-posto della pipeline formale di sub-agent review/documenter (nessun tool
-di sub-agent invocato in questa sessione) — sostituzione dichiarata.
-Detector meccanico (`impeccable detect --json`) eseguito due volte: prima
-run → 1 finding (`side-tab` su `.cv-sheet`, bordo/ombra decorativa spessa
-su un lato di una card arrotondata); rimosso l'accento e rieseguito →
-**0 findings**. Contenuti reali restano `TODO`/placeholder (in inglese) —
-prossimo step dichiarato dall'utente: raccogliere esperienze/skill reali
-da inserire in `src/resources/content.ts`.
+Le versioni precedenti di questo file sono nella cronologia git.

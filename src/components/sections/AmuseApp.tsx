@@ -1,33 +1,32 @@
 import { content } from "@/resources/content";
 import { dictionary } from "@/i18n";
-import { ScrollCue } from "@/components/ScrollCue";
+import { SectionHeading } from "@/components/layout/SectionHeading";
 
 export function AmuseApp() {
+  const products = content.amuseApp.products;
+
   return (
-    <section id="amuse-app" className="doc-section">
-      <div className="section-inner">
-        <h2 className="section-title">{dictionary.amuseApp.title}</h2>
-        <p className="amuse-intro">{content.amuseApp.intro}</p>
+    <section id="amuse-app" className="h-sec h-ink">
+      <div className="h-wrap">
+        <SectionHeading text={dictionary.amuseApp.heading} />
+        <p className="h-intro">{content.amuseApp.intro}</p>
 
-        <div className="amuse-grid">
-          {content.amuseApp.products.map((product) => (
-            <div key={product.name} className="amuse-card glass-card">
-              <h3>
-                {product.name} <span className="amuse-tagline">— {product.tagline}</span>
-              </h3>
-              <p>{product.description}</p>
-              <ul className="project-tags">
-                {product.stack.map((tech) => (
-                  <li key={tech}>{tech}</li>
-                ))}
-              </ul>
-              <span className="amuse-badge">{dictionary.amuseApp.badge}</span>
-            </div>
+        <ol className="rows">
+          {products.map((product, i) => (
+            <li key={product.name} className="row">
+              <span className="row-idx">
+                {String(i + 1).padStart(2, "0")} / {String(products.length).padStart(2, "0")}
+              </span>
+              <div className="row-head">
+                <h3>{product.name}</h3>
+                <p className="row-tag">{product.tagline}</p>
+              </div>
+              <p className="row-desc">{product.description}</p>
+              <p className="row-stack">{product.stack.join(" · ")}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
-
-      <ScrollCue targetId="projects" />
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Inter, Newsreader } from "next/font/google";
+import { Space_Grotesk, Inter, Newsreader, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { content } from "@/resources/content";
@@ -13,6 +13,12 @@ const newsreader = Newsreader({
   subsets: ["latin"],
   style: ["italic"],
   variable: "--font-voice",
+});
+// Solo segnaletica: date, indici, etichette piccole (DESIGN.md).
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
 });
 
 // URL pubblica reale (dominio custom francesco.is-a.dev, puntato via CNAME
@@ -102,15 +108,6 @@ const themeInitScript = `
     }
     document.documentElement.setAttribute('data-theme', theme);
   } catch (e) {}
-  try {
-    // Il sito scrolla dentro #scroll-container (vedi ScrollContainer.tsx),
-    // non il documento — ma Chrome può comunque tentare di ripristinare lo
-    // scrollTop di un elemento con id stabile per uno stesso URL, anche su
-    // una visita "fresca". Disattivarlo appena possibile, prima che React
-    // monti; ScrollContainer poi forza comunque scrollTop a 0 (o all'hash)
-    // appena il nodo esiste, nel caso il ripristino sia già scattato.
-    history.scrollRestoration = 'manual';
-  } catch (e) {}
 })();
 `;
 
@@ -118,7 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${newsreader.variable}`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
       data-theme="dark"
       // themeInitScript (sotto, in <head>) sovrascrive data-theme prima
       // dell'idratazione, per evitare un flash del tema sbagliato — ma

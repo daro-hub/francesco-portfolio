@@ -7,7 +7,7 @@ import { dictionary } from "@/i18n";
 import { content } from "@/resources/content";
 import { ThemeToggle } from "./ThemeToggle";
 import { useActiveSection } from "@/hooks/useActiveSection";
-import { LogoMark } from "@/components/icons";
+import { ArrowUpRightIcon, LogoMark } from "@/components/icons";
 
 const navItems = [
   { href: "#about", id: "about", label: dictionary.nav.about },
@@ -15,9 +15,11 @@ const navItems = [
   { href: "#projects", id: "projects", label: dictionary.nav.projects },
   { href: "#experience", id: "experience", label: dictionary.nav.experience },
   { href: "#education", id: "education", label: dictionary.nav.education },
+  { href: "#contact", id: "contact", label: dictionary.nav.contact },
 ];
 
 const sectionIds = ["top", ...navItems.map((item) => item.id)];
+const noSections: string[] = [];
 
 const initials = content.personal.fullName
   .split(" ")
@@ -28,19 +30,32 @@ const initials = content.personal.fullName
 // soglia il bottone hamburger è nascosto via CSS, quindi è l'unico punto in
 // cui un redimensionamento della finestra può lasciare il menu mobile aperto
 // senza più alcun controllo visibile per richiuderlo.
-const DESKTOP_QUERY = "(min-width: 768px)";
+const DESKTOP_QUERY = "(min-width: 900px)";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const active = useActiveSection(isHome ? sectionIds : []);
+  const active = useActiveSection(isHome ? sectionIds : noSections);
   const headerRef = useRef<HTMLElement>(null);
 
-  const logo = initials;
+  // Home: header trasparente sopra la hero, pieno dopo; il bottone "See CV"
+  // dell'header compare solo quando quello della hero è uscito di scena.
+  useEffect(() => {
+    if (!isHome) return;
+    const hero = document.getElementById("top");
+    if (!hero) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setPastHero(!entry.isIntersecting),
+      { rootMargin: "-80px 0px 0px 0px", threshold: 0 },
+    );
+    // la sentinella è la riga in fondo alla hero: finché si vede, siamo nella hero
+    const sentinel = hero.querySelector(".hero-bar") ?? hero;
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [isHome]);
 
-  // Richiude automaticamente il menu se la finestra viene ridimensionata (o
-  // ruotata) sopra il breakpoint desktop mentre è aperto.
   useEffect(() => {
     if (!menuOpen) return;
     const desktopQuery = window.matchMedia(DESKTOP_QUERY);
@@ -51,8 +66,6 @@ export function Header() {
     return () => desktopQuery.removeEventListener("change", closeIfDesktop);
   }, [menuOpen]);
 
-  // Click fuori dal menu o tasto Escape: prima l'unico modo per richiuderlo
-  // era il bottone hamburger stesso o un click su un link di navigazione.
   useEffect(() => {
     if (!menuOpen) return;
     const onPointerDown = (e: PointerEvent) => {
@@ -71,17 +84,25 @@ export function Header() {
     };
   }, [menuOpen]);
 
+  const headerClass = [
+    "site-header",
+    isHome ? "is-home" : "",
+    isHome && (pastHero || menuOpen) ? "is-solid" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <header className="site-header" ref={headerRef}>
+    <header className={headerClass} ref={headerRef}>
       {isHome ? (
         <a href="#top" className="site-logo">
           <LogoMark />
-          {logo}
+          {initials}
         </a>
       ) : (
         <Link href="/" className="site-logo">
           <LogoMark />
-          {logo}
+          {initials}
         </Link>
       )}
 
@@ -101,7 +122,20 @@ export function Header() {
       )}
 
       <div className="site-header-actions">
-        <ThemeToggle />
+        {/* Sulla home le sezioni hanno colori propri (scure e chiare alternate):
+            il tema non cambierebbe nulla, quindi il controllo c'è solo altrove. */}
+        {!isHome && <ThemeToggle />}
+        {isHome && (
+          <Link
+            href="/cv"
+            className={`header-cv${pastHero ? " is-visible" : ""}`}
+            tabIndex={pastHero ? undefined : -1}
+            aria-hidden={pastHero ? undefined : true}
+          >
+            {dictionary.hero.ctaResume}
+            <ArrowUpRightIcon />
+          </Link>
+        )}
         {isHome && (
           <button
             type="button"

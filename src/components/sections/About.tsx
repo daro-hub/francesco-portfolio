@@ -1,46 +1,58 @@
 import { content } from "@/resources/content";
 import { dictionary } from "@/i18n";
-import { ScrollCue } from "@/components/ScrollCue";
+import { SectionHeading } from "@/components/layout/SectionHeading";
+import { LitText } from "@/components/home/LitText";
+import { withBasePath } from "@/lib/basePath";
 
 export function About() {
+  const { photo, fullName } = content.personal;
+
   return (
-    <section id="about" className="doc-section">
-      <div className="section-inner">
-        <h2 className="section-title">{dictionary.about.title}</h2>
+    <section id="about" className="h-sec h-paper">
+      <div className="h-wrap">
+        <SectionHeading text={dictionary.about.heading} />
 
-        <div className="about-grid">
-          <div className="about-text glass-card about-panel">
-            <h3>{dictionary.about.whoAmI}</h3>
-            <p>{content.about.intro}</p>
+        <div className="about-layout">
+          {photo && (
+            <figure className="about-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={withBasePath(photo)} alt={fullName} loading="lazy" />
+            </figure>
+          )}
 
-            <h3>{dictionary.about.whatIDo}</h3>
-            <p>{content.about.whatIDo}</p>
+          <div className="about-body">
+            <h3 className="sr-only">{dictionary.about.whoAmI}</h3>
+            <LitText text={content.about.intro} className="about-lead" />
 
-            <h3>{dictionary.about.lookingFor}</h3>
-            <p>{content.about.lookingFor}</p>
-          </div>
-
-          <div className="about-skills glass-card about-panel">
-            <h3>{dictionary.about.skillsTitle}</h3>
-            <div className="skill-groups">
-              {content.skills.map((group) => (
-                <div key={group.area} className="skill-group">
-                  <h4>{group.area}</h4>
-                  <ul className="skill-tags">
-                    {group.skills.length > 0 ? (
-                      group.skills.map((skill) => <li key={skill}>{skill}</li>)
-                    ) : (
-                      <li className="placeholder">TBD</li>
-                    )}
-                  </ul>
-                </div>
-              ))}
+            <div className="about-cols">
+              <div>
+                <h3>{dictionary.about.whatIDo}</h3>
+                <p>{content.about.whatIDo}</p>
+              </div>
+              <div>
+                <h3>{dictionary.about.lookingFor}</h3>
+                <p>{content.about.lookingFor}</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <ScrollCue targetId="amuse-app" />
+        <div className="skills">
+          <h3>{dictionary.about.skillsTitle}</h3>
+          <dl>
+            {content.skills.map((group) => (
+              <div key={group.area} className="skills-row">
+                <dt>{group.area}</dt>
+                <dd>
+                  {group.skills.map((skill) => (
+                    <span key={skill}>{skill}</span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
     </section>
   );
 }

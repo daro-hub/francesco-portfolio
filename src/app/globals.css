@@ -48,6 +48,26 @@
   box-sizing: border-box;
 }
 
+html {
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Superfici del browser tematizzate dalla palette. */
+::selection {
+  background: color-mix(in oklch, var(--color-accent) 40%, transparent);
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
 html,
 body {
   height: 100%;
@@ -60,6 +80,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-accent);
   /* Era 0.25s: il cambio dark/light sembrava uno scatto secco invece di
      una dissolvenza. 0.6s resta percepibile come "animazione" senza
      sembrare lento ad aspettare. */
@@ -286,7 +307,7 @@ ol {
   color: var(--color-text);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .site-nav {
     display: flex;
   }
@@ -339,536 +360,6 @@ ol {
 }
 
 /* -------------------------------------------------------------------- */
-/* Document flow — normal scroll, generous soft sections                 */
-/* -------------------------------------------------------------------- */
-
-#scroll-container {
-  height: 100vh;
-  height: 100dvh;
-  overflow-y: auto;
-  /* Senza questo, superare lo scroll massimo (es. trascinando oltre il
-     fondo della pagina su mobile) può far "incatenare" il gesto di
-     overscroll al documento esterno (html/body) invece che restare
-     contenuto qui — a quel punto il browser mostra il rimbalzo sulla
-     pagina intera e un nuovo tocco è necessario per tornare a scorrere
-     normalmente il contenitore. contain lo impedisce: l'overscroll
-     resta e si esaurisce dentro questo elemento. */
-  overscroll-behavior-y: contain;
-  /* Lo scroll "a blocchi" (snap CSS + salto netto via JS, vedi
-     useBlockScroll) è pensato per una finestra desktop orizzontale: su
-     mobile/tablet, o su una finestra desktop ridimensionata in verticale,
-     resta lo scroll nativo libero — nessuno snap, nessun salto a sezione. */
-  scroll-snap-type: none;
-  scroll-behavior: auto;
-  /* Scrollbar nascosta: l'indice di sezione a barre verticali (destra) la
-     sostituisce come indicatore di posizione. */
-  scrollbar-width: none;
-  /* CSS Scroll Anchoring (default del browser): se un elemento sopra la
-     viewport cambia dimensione dopo il primo paint (web font che cambia
-     metriche al passaggio dal fallback al font reale, un componente che
-     monta lato client dopo l'idratazione, ecc.), il browser "compensa"
-     scrollando automaticamente per mantenere lo stesso contenuto a vista
-     — risultato osservato: atterraggio sempre allo stesso punto a metà
-     pagina (dentro Projects), riproducibile anche su reload/cache
-     svuotata, su Brave. ScrollContainer.tsx forza già scrollTop a 0 (o
-     all'hash) in un useLayoutEffect sincrono al mount, ma non può
-     impedire una compensazione che il browser applica DOPO, quando il
-     layout cambia più tardi — da qui l'esigenza di disattivare
-     l'ancoraggio stesso su questo contenitore, non solo correggerne
-     l'effetto a posteriori. */
-  overflow-anchor: none;
-}
-
-#scroll-container::-webkit-scrollbar {
-  display: none;
-}
-
-/* Stesso media query di useBlockScroll.ts (min-width 768px + orientamento
-   orizzontale): solo lì lo snap CSS fa da fallback al salto JS, altrimenti
-   resterebbe un residuo "a scatti" senza il beneficio del salto netto. */
-@media (min-width: 768px) and (orientation: landscape) {
-  #scroll-container {
-    /* proximity, non mandatory: About/Education possono superare un
-       viewport su schermi piccoli, e il salto di sezione "a blocchi" è
-       comunque gestito via JS — lo snap CSS resta solo un fallback per
-       lo scroll nativo residuo dentro una sezione. */
-    scroll-snap-type: y proximity;
-    scroll-behavior: smooth;
-  }
-}
-
-.doc-section {
-  /* Serve da containing block per .scroll-cue (position: absolute) in
-     ogni sezione — senza questo l'ancora più vicina sarebbe body, e
-     l'indicatore finirebbe fissato al fondo del body invece che al
-     fondo di ogni singola schermata. */
-  position: relative;
-  padding: 6rem 1.5rem;
-  scroll-snap-align: start;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-/* Stesso complemento del media query sopra: la linea divisoria tra
-   sezioni serve ovunque lo scroll sia libero (niente blocco a schermata),
-   non solo sotto i 768px. */
-@media (max-width: 767px), (orientation: portrait) {
-  .doc-section {
-    border-top: 1px solid var(--color-border);
-  }
-
-  .doc-section:first-of-type {
-    border-top: none;
-  }
-}
-
-.section-inner {
-  width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
-}
-
-.section-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-  border: 1px solid rgba(59, 107, 255, 0.28);
-  padding: 0.4rem 0.9rem;
-  border-radius: var(--radius-pill);
-  margin-bottom: 1.25rem;
-}
-
-.section-kicker .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-accent);
-}
-
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  font-size: clamp(1.9rem, 3.6vw, 2.5rem);
-  margin: 0 0 2rem;
-}
-
-.section-title::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 0 14px 2px var(--color-accent-soft);
-}
-
-@media (min-width: 768px) {
-  .doc-section {
-    padding-left: 3rem;
-    padding-right: 3rem;
-  }
-}
-
-/* -------------------------------------------------------------------- */
-/* Section index — soft glowing dots                                     */
-/* -------------------------------------------------------------------- */
-
-.section-index {
-  position: fixed;
-  right: 1.85rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.9rem;
-  z-index: 40;
-  height: 78vh;
-  max-height: 42rem;
-  padding: 0.4rem 0;
-}
-
-.section-index-item {
-  flex: 1 1 0;
-  width: 0.4rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-border-strong);
-  opacity: 0.55;
-  transition: background-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease,
-    width 0.25s ease;
-}
-
-.section-index-item:hover {
-  opacity: 0.9;
-  background: var(--color-text-muted);
-}
-
-.section-index-item.active {
-  width: 0.55rem;
-  background: var(--color-accent);
-  opacity: 1;
-  box-shadow: 0 0 18px 2px var(--color-accent-soft);
-}
-
-@media (min-width: 1100px) {
-  .section-index {
-    display: flex;
-  }
-}
-
-/* -------------------------------------------------------------------- */
-/* Hero                                                                   */
-/* -------------------------------------------------------------------- */
-
-.hero-section {
-  padding-top: calc(var(--header-height) + 3rem);
-  padding-bottom: 4.5rem;
-  position: relative;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3rem;
-  align-items: center;
-}
-
-.hero-copy {
-  max-width: 34rem;
-}
-
-.hero-name {
-  font-size: clamp(2.5rem, 6vw, 4rem);
-  margin: 0 0 1.1rem;
-}
-
-.hero-name .accent {
-  color: var(--color-accent);
-}
-
-/* Tag "Full-Stack Developer": badge con una fascia d'accento piena e
-   leggermente inclinata dietro al testo, invece del precedente corsivo
-   editoriale — stesso ruolo (sottotitolo subito sotto il nome), diverso
-   linguaggio: più da "etichetta di prodotto" che da nota a margine. */
-.hero-tagline {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.5rem;
-  color: var(--color-accent-contrast);
-  padding: 0.6rem 1.4rem;
-  margin: 0.25rem 1rem 1.5rem 0;
-}
-
-.hero-tagline::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--color-accent);
-  opacity: 0.85;
-  transform: skewX(-8deg);
-  border-radius: 4px;
-  z-index: -1;
-}
-
-.hero-location {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
-  margin: 0 0 1.75rem;
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.hero-location svg {
-  width: 0.95rem;
-  height: 0.95rem;
-  flex-shrink: 0;
-}
-
-.hero-location:hover {
-  color: var(--color-accent);
-}
-
-.contact-pills {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.65rem;
-  margin: 0.25rem 0 1.5rem;
-}
-
-@media (min-width: 640px) {
-  .contact-pills {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.contact-pill {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  padding: 0.55rem 1rem 0.55rem 0.7rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-  text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 500;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-
-.contact-pill:hover {
-  background: var(--color-accent-soft);
-  border-color: rgba(59, 107, 255, 0.28);
-  color: var(--color-accent);
-  transform: translateY(-1px);
-}
-
-/* Feedback del tap prolungato: valore copiato negli appunti. */
-.contact-pill-copied {
-  background: var(--color-accent-soft);
-  border-color: rgba(59, 107, 255, 0.4);
-  color: var(--color-accent);
-}
-
-.contact-pills-hint {
-  margin: -0.6rem 0 1.5rem;
-  font-size: 0.72rem;
-  color: var(--color-text-muted);
-  opacity: 0.75;
-}
-
-.contact-pill-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  flex-shrink: 0;
-}
-
-.contact-pill-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.contact-pill-icon svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-/* "See CV": azione secondaria, non la CTA principale della hero (vedi
-   Hero.tsx) — ma una pillola con lo stesso linguaggio visivo delle altre
-   pillole della pagina (contact-pill, project-card-cta) invece di un
-   semplice link di testo sottolineato al passaggio del mouse. */
-.cv-link-subtle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-  border: 1px solid rgba(59, 107, 255, 0.28);
-  text-decoration: none;
-  color: var(--color-accent);
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.cv-link-subtle:hover {
-  background: rgba(59, 107, 255, 0.22);
-  transform: translateY(-1px);
-}
-
-.cv-link-subtle svg {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-
-/* Portrait / photo placeholder */
-
-.hero-portrait {
-  display: flex;
-  justify-content: center;
-}
-
-.hero-avatar {
-  position: relative;
-  width: 15rem;
-  height: 15rem;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* Un anello scuro (si fonde con lo sfondo) seguito da un anello
-     d'accento e da un alone soffuso: senza, una foto scura sfuma dentro
-     allo sfondo scuro e il cerchio diventa illeggibile ai suoi bordi. */
-  border: 3px solid var(--color-bg);
-  box-shadow:
-    0 0 0 3px var(--color-accent),
-    0 0 0 9px var(--color-accent-soft),
-    0 25px 60px -25px rgba(59, 107, 255, 0.45);
-}
-
-.hero-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hero-avatar-placeholder {
-  background: var(--color-surface);
-  border: 1.5px dashed var(--color-border-strong);
-  box-shadow: none;
-  backdrop-filter: blur(18px);
-  flex-direction: column;
-  gap: 0.5rem;
-  color: var(--color-text-muted);
-}
-
-.hero-avatar-initials {
-  position: absolute;
-  font-family: var(--font-display);
-  font-size: 3rem;
-  font-weight: 700;
-  color: var(--color-border-strong);
-  opacity: 0.5;
-}
-
-.hero-avatar-icon {
-  position: relative;
-  width: 2.1rem;
-  height: 2.1rem;
-  opacity: 0.9;
-}
-
-.hero-avatar-label {
-  position: relative;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-@media (min-width: 900px) {
-  .hero-grid {
-    grid-template-columns: 1.5fr 1fr;
-  }
-
-  .hero-copy {
-    max-width: 46rem;
-  }
-
-  /* "Francesco Da Rin Zanco" su un'unica riga: a 4rem (il massimo mobile)
-     il nome completo non ci sta nella colonna, anche allargata sopra —
-     qui il clamp ha un tetto più basso apposta per restare su una riga a
-     tutte le larghezze desktop comuni. */
-  .hero-name {
-    font-size: clamp(2.2rem, 2.6vw + 1.1rem, 2.9rem);
-    white-space: nowrap;
-  }
-
-  .hero-avatar {
-    width: 18rem;
-    height: 18rem;
-    margin-left: auto;
-  }
-}
-
-/* Scroll cue */
-
-.scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: 1.75rem;
-  transform: translateX(-50%);
-  display: none;
-  width: 1.7rem;
-  height: 2.75rem;
-  /* --color-border-strong was too low-contrast against the hero
-     background to read as an affordance rather than decoration; the
-     accent color (already used for the moving dot) makes the whole
-     outline itself a visible, recognizable "scroll" cue. */
-  border: 1.5px solid var(--color-accent);
-  opacity: 0.6;
-  border-radius: var(--radius-pill);
-  animation: scroll-cue-bounce 1.8s ease-in-out infinite;
-}
-
-.scroll-cue span {
-  position: absolute;
-  top: 0.45rem;
-  left: 50%;
-  width: 0.35rem;
-  height: 0.35rem;
-  margin-left: -0.175rem;
-  border-radius: 50%;
-  background: var(--color-accent);
-  animation: scroll-cue-move 1.8s ease-in-out infinite;
-}
-
-/* La "pillola" si muove leggermente insieme al pallino, invece di restare
-   un contorno statico fermo mentre solo il puntino interno si anima — il
-   movimento visibile era troppo piccolo per attirare l'occhio. */
-@keyframes scroll-cue-bounce {
-  0%,
-  100% {
-    transform: translateX(-50%) translateY(0);
-    opacity: 0.6;
-  }
-  50% {
-    transform: translateX(-50%) translateY(0.3rem);
-    opacity: 1;
-  }
-}
-
-@keyframes scroll-cue-move {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(0.9rem);
-    opacity: 0.4;
-  }
-}
-
-@media (min-width: 640px) {
-  .scroll-cue {
-    display: block;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-cue,
-  .scroll-cue span {
-    animation: none;
-  }
-}
-
-/* -------------------------------------------------------------------- */
 /* Buttons                                                               */
 /* -------------------------------------------------------------------- */
 
@@ -884,6 +375,22 @@ ol {
   cursor: pointer;
   border: 1px solid transparent;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: 0.5rem;
+}
+
+.btn-lg {
+  min-height: 3.25rem;
+  padding: 0.85rem 1.6rem;
+  font-size: 1rem;
+}
+
+.btn:active {
+  transform: scale(0.97);
 }
 
 .btn-primary {
@@ -920,177 +427,11 @@ ol {
 }
 
 /* -------------------------------------------------------------------- */
-/* About                                                                 */
+/* Shared — usato dalla pagina di dettaglio progetto                     */
 /* -------------------------------------------------------------------- */
-
-.about-grid {
-  display: grid;
-  gap: 2.5rem;
-  grid-template-columns: 1fr;
-}
-
-.about-panel {
-  padding: 2rem;
-}
-
-.about-text h3 {
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--color-text);
-  margin: 1.5rem 0 0.5rem;
-}
-
-.about-text h3:first-child {
-  margin-top: 0;
-}
-
-.about-text p {
-  margin: 0;
-  color: var(--color-text-muted);
-  line-height: 1.7;
-}
-
-.skill-groups {
-  display: grid;
-  gap: 1.25rem;
-}
-
-.skill-group h4 {
-  margin: 0 0 0.7rem;
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.skill-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.skill-tags li {
-  padding: 0.4rem 0.9rem;
-  background: var(--color-accent-soft);
-  border: 1px solid rgba(59, 107, 255, 0.22);
-  color: var(--color-text);
-  border-radius: var(--radius-pill);
-  font-size: 0.82rem;
-}
-
-@media (min-width: 900px) {
-  .about-grid {
-    grid-template-columns: 1.1fr 0.9fr;
-  }
-
-  .skill-groups {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* -------------------------------------------------------------------- */
-/* Amuse App                                                             */
-/* -------------------------------------------------------------------- */
-
-.amuse-intro {
-  color: var(--color-text-muted);
-  max-width: 46rem;
-  line-height: 1.7;
-  margin: -1rem 0 2rem;
-}
-
-.amuse-grid {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: 1fr;
-}
-
-.amuse-card {
-  padding: 1.75rem;
-}
-
-.amuse-card h3 {
-  font-size: 1.1rem;
-  margin: 0 0 0.6rem;
-}
-
-.amuse-tagline {
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-
-.amuse-card p {
-  margin: 0 0 1.1rem;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
-.amuse-badge {
-  display: inline-flex;
-  margin-top: 0.9rem;
-  font-size: 0.72rem;
-  color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  padding: 0.3rem 0.8rem;
-}
-
-@media (min-width: 768px) {
-  .amuse-grid {
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  }
-}
-
-/* -------------------------------------------------------------------- */
-/* Projects                                                              */
-/* -------------------------------------------------------------------- */
-
-.projects-grid {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: 1fr;
-}
-
-.project-card {
-  position: relative;
-  display: block;
-  padding: 1.75rem;
-  color: var(--color-text);
-  text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.project-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(59, 107, 255, 0.28);
-}
-
-/* Prolunga l'area di hover sotto la card di quanto si alza: senza, con il
-   puntatore sugli ultimi 4px la card usciva da sotto il cursore, perdeva
-   l'hover, riscendeva e lo riprendeva in loop (bordo e glow che sfarfallano). */
-.project-card::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 6px; /* 4px di sollevamento + margine per il bordo e i sub-pixel */
-}
-
-.project-card-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  margin: 0 0 0.75rem;
-}
 
 /* Tile dell'icona progetto: tinta del progetto (--project-icon-color, da
-   content.ts) su fondo e bordo tenui, stesso linguaggio arrotondato delle card. */
+   content.ts) su fondo e bordo tenui. */
 .project-icon {
   flex: none;
   display: inline-grid;
@@ -1101,7 +442,6 @@ ol {
   color: var(--project-icon-color);
   background: color-mix(in srgb, var(--project-icon-color) 18%, transparent);
   border: 1px solid color-mix(in srgb, var(--project-icon-color) 40%, transparent);
-  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--project-icon-color) 70%, transparent);
 }
 
 .project-icon svg {
@@ -1122,23 +462,6 @@ ol {
   border-radius: 1.05rem;
 }
 
-.project-card-spotlight .project-icon {
-  width: 3.1rem;
-  height: 3.1rem;
-  border-radius: 1rem;
-}
-
-.project-card h3 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
-.project-card p {
-  margin: 0 0 1.1rem;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
 .project-tags {
   display: flex;
   flex-wrap: wrap;
@@ -1155,242 +478,19 @@ ol {
   color: var(--color-text-muted);
 }
 
-.project-card-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.9rem 0.45rem 1rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-  border: 1px solid rgba(59, 107, 255, 0.28);
-  font-weight: 600;
-  font-size: 0.8rem;
-  color: var(--color-accent);
-  transition: gap 0.15s ease, background-color 0.15s ease;
-}
-
-.project-card-cta svg {
-  width: 0.9rem;
-  height: 0.9rem;
-  transition: transform 0.15s ease;
-}
-
-.project-card:hover .project-card-cta {
-  background: rgba(59, 107, 255, 0.22);
-}
-
-.project-card:hover .project-card-cta svg {
-  transform: translateX(3px);
-}
-
-@media (min-width: 768px) {
-  .projects-grid {
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  }
-}
-
-/* Progetto di punta: card a tutta larghezza sopra la griglia, alone
-   blu/violetto (stessi colori dei blob aurora) e badge pill — niente bordo
-   laterale/top. */
-.project-card-spotlight {
-  position: relative;
-  margin-bottom: 1.5rem;
-  padding: 2.25rem;
-  border-color: rgba(59, 107, 255, 0.35);
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgba(59, 107, 255, 0.16), transparent 55%),
-    radial-gradient(90% 120% at 100% 100%, rgba(124, 108, 246, 0.14), transparent 60%),
-    var(--color-surface);
-  box-shadow:
-    0 30px 70px -40px rgba(10, 15, 30, 0.5),
-    0 0 48px -12px rgba(59, 107, 255, 0.35);
-}
-
-.project-card-spotlight:hover {
-  border-color: rgba(59, 107, 255, 0.5);
-}
-
-.project-card-spotlight h3 {
-  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem);
-}
-
-.project-card-spotlight .project-card-heading {
-  margin-bottom: 0.9rem;
-}
-
-.project-card-spotlight p {
-  max-width: 62ch;
-  font-size: 1.02rem;
-  color: var(--color-text);
-}
-
-.project-spotlight-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 1rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  box-shadow: 0 0 18px 2px var(--color-accent-soft);
-}
-
-.project-spotlight-badge::before {
-  content: "";
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 /* Badge di maturità del progetto (MVP, prototipo): volutamente neutro, non un
    claim di successo ma un'etichetta onesta. */
 .project-status {
   display: inline-block;
+  align-self: flex-start;
   margin: 0 0 0.9rem;
   padding: 0.25rem 0.7rem;
   border-radius: var(--radius-pill);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
   color: var(--color-text-muted);
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
-}
-
-/* Progetti secondari: griglia sotto le card grandi, card più piccole. */
-.projects-grid-compact {
-  margin-top: 1.5rem;
-}
-
-.project-card-compact {
-  padding: 1.1rem 1.25rem;
-}
-
-.project-card-compact .project-icon {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.65rem;
-}
-
-.project-card-compact h3 {
-  font-size: 0.98rem;
-}
-
-.project-card-compact .project-card-heading {
-  margin-bottom: 0.5rem;
-}
-
-.project-card-compact p {
-  font-size: 0.88rem;
-  margin-bottom: 0.8rem;
-}
-
-/* -------------------------------------------------------------------- */
-/* Timeline — Experience / Education, soft glowing markers               */
-/* -------------------------------------------------------------------- */
-
-.timeline {
-  position: relative;
-  list-style: none;
-  margin: 0;
-  padding-left: 1.75rem;
-  border-left: 2px solid var(--color-border);
-}
-
-.timeline-item {
-  position: relative;
-  margin-bottom: 2.25rem;
-}
-
-.timeline-item:last-child {
-  margin-bottom: 0;
-}
-
-.timeline-marker {
-  position: absolute;
-  /* Centrato esattamente sulla linea verticale (border-left dell'ol):
-     -(padding-left + metà del border) - metà della larghezza del pallino. */
-  left: -2.2375rem;
-  top: 0.3rem;
-  width: 0.85rem;
-  height: 0.85rem;
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 0 0 5px var(--color-accent-soft);
-}
-
-.timeline-content h3 {
-  margin: 0 0 0.3rem;
-  font-size: 1.05rem;
-}
-
-.timeline-meta {
-  margin: 0 0 0.7rem;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-
-.timeline-content ul {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.timeline-content li {
-  position: relative;
-  padding-left: 1.1rem;
-  color: var(--color-text-muted);
-  line-height: 1.55;
-}
-
-.timeline-content li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.55rem;
-  width: 0.35rem;
-  height: 0.35rem;
-  border-radius: 50%;
-  background: var(--color-accent);
-}
-
-.languages-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 2.25rem;
-}
-
-.language-pill {
-  padding: 0.5rem 1.1rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  font-size: 0.85rem;
-}
-
-.volunteer-block {
-  margin-top: 2.25rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.volunteer-block h3 {
-  margin: 0 0 0.9rem;
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-.volunteer-block ul {
-  display: grid;
-  gap: 0.5rem;
 }
 
 .placeholder {
@@ -1398,9 +498,20 @@ ol {
   font-style: italic;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media print {
   .site-header,
-  .section-index,
   .bg-aurora {
     display: none !important;
   }

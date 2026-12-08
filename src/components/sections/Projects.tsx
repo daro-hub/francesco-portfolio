@@ -1,78 +1,54 @@
 import Link from "next/link";
 import { content } from "@/resources/content";
-import type { Project } from "@/types/content";
 import { dictionary } from "@/i18n";
-import { ArrowRightIcon, ProjectIcon } from "@/components/icons";
-import { ScrollCue } from "@/components/ScrollCue";
-
-function ProjectCard({ project }: { project: Project }) {
-  return (
-    <Link
-      href={`/projects/${project.slug}/`}
-      className={`project-card glass-card${project.spotlight ? " project-card-spotlight" : ""}${project.compact ? " project-card-compact" : ""}`}
-    >
-      {project.spotlight && (
-        <span className="project-spotlight-badge">{dictionary.projects.spotlight}</span>
-      )}
-      <div className="project-card-heading">
-        {project.icon && <ProjectIcon name={project.icon.name} color={project.icon.color} />}
-        <h3>{project.title}</h3>
-      </div>
-      {project.status && <span className="project-status">{project.status}</span>}
-      <p>{project.description}</p>
-      <ul className="project-tags">
-        {project.tags.map((tag) => (
-          <li key={tag}>{tag}</li>
-        ))}
-      </ul>
-      <span className="project-card-cta">
-        {dictionary.projects.viewDetails}
-        <ArrowRightIcon />
-      </span>
-    </Link>
-  );
-}
+import { ArrowUpRightIcon } from "@/components/icons";
+import { SectionHeading } from "@/components/layout/SectionHeading";
+import { AiraChat } from "@/components/home/AiraChat";
 
 export function Projects() {
   const projects = [...content.projects].sort((a, b) => a.order - b.order);
-  // Il progetto di punta sta fuori dalla griglia: dentro, con auto-fit, una card
-  // a riga intera impedirebbe alle colonne vuote di collassare e le altre card
-  // non riempirebbero più la riga.
-  const spotlight = projects.filter((project) => project.spotlight);
-  const rest = projects.filter((project) => !project.spotlight && !project.compact);
-  const compact = projects.filter((project) => project.compact);
+  const flagship = projects.find((project) => project.spotlight);
+  const others = projects.filter((project) => project !== flagship);
 
   return (
-    <section id="projects" className="doc-section">
-      <div className="section-inner">
-        <h2 className="section-title">{dictionary.projects.title}</h2>
+    <section id="projects" className="h-sec h-paper">
+      <div className="h-wrap">
+        <SectionHeading text={dictionary.projects.heading} />
 
-        {projects.length === 0 ? (
-          <p className="placeholder">{dictionary.projects.empty}</p>
-        ) : (
-          <>
-            {spotlight.map((project) => (
-              <ProjectCard key={project.slug} project={project} />
-            ))}
-            {rest.length > 0 && (
-              <div className="projects-grid">
-                {rest.map((project) => (
-                  <ProjectCard key={project.slug} project={project} />
-                ))}
-              </div>
-            )}
-            {compact.length > 0 && (
-              <div className="projects-grid projects-grid-compact">
-                {compact.map((project) => (
-                  <ProjectCard key={project.slug} project={project} />
-                ))}
-              </div>
-            )}
-          </>
+        {flagship && (
+          <article className="flagship">
+            <div className="flagship-copy">
+              <p className="h-sign">{dictionary.projects.spotlight}</p>
+              <h3>{flagship.title}</h3>
+              <p className="flagship-desc">{flagship.description}</p>
+              <p className="flagship-stack">{flagship.tags.join(" · ")}</p>
+              <Link href={`/projects/${flagship.slug}/`} className="pill pill-dark">
+                {dictionary.projects.caseStudy}
+                <ArrowUpRightIcon />
+              </Link>
+            </div>
+            <AiraChat />
+          </article>
         )}
-      </div>
 
-      <ScrollCue targetId="experience" />
+        <ul className="prows">
+          {others.map((project) => (
+            <li key={project.slug}>
+              <Link href={`/projects/${project.slug}/`} className="prow">
+                <div className="prow-head">
+                  <h3>{project.title}</h3>
+                  {project.status && <span className="prow-status">{project.status}</span>}
+                </div>
+                <p className="prow-desc">{project.description}</p>
+                <p className="prow-stack">{project.tags.join(" · ")}</p>
+                <span className="prow-arrow" aria-hidden="true">
+                  <ArrowUpRightIcon />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

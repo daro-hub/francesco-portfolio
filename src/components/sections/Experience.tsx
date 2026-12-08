@@ -1,44 +1,40 @@
 import { content } from "@/resources/content";
 import { dictionary } from "@/i18n";
-import { ScrollCue } from "@/components/ScrollCue";
+import { formatMonth } from "@/lib/formatDate";
+import { SectionHeading } from "@/components/layout/SectionHeading";
 
 function formatRange(start: string, end: string) {
-  return `${start} — ${end === "present" ? dictionary.experience.present : end}`;
+  return `${formatMonth(start)} — ${end === "present" ? dictionary.experience.present : formatMonth(end)}`;
 }
 
 export function Experience() {
   return (
-    <section id="experience" className="doc-section">
-      <div className="section-inner">
-        <h2 className="section-title">{dictionary.experience.title}</h2>
+    <section id="experience" className="h-sec h-ink">
+      <div className="h-wrap">
+        <SectionHeading text={dictionary.experience.heading} />
 
-        <ol className="timeline">
+        <ol className="tl">
           {content.experience.map((exp) => (
-            <li key={`${exp.company}-${exp.startDate}`} className="timeline-item">
-              <div className="timeline-marker" aria-hidden="true" />
-              <div className="timeline-content">
+            <li key={`${exp.company}-${exp.startDate}`} className="tl-item">
+              <p className="tl-when">{formatRange(exp.startDate, exp.endDate)}</p>
+              <div className="tl-body">
                 <h3>{exp.role}</h3>
-                <p className="timeline-meta">
+                <p className="tl-where">
                   {exp.company}
-                  {exp.location ? ` · ${exp.location}` : ""} ·{" "}
-                  {formatRange(exp.startDate, exp.endDate)}
+                  {exp.location ? ` · ${exp.location}` : ""}
                 </p>
-                {exp.highlights.length > 0 ? (
+                {exp.highlights.length > 0 && (
                   <ul>
                     {exp.highlights.map((highlight) => (
                       <li key={highlight}>{highlight}</li>
                     ))}
                   </ul>
-                ) : (
-                  <p className="placeholder">TBD</p>
                 )}
               </div>
             </li>
           ))}
         </ol>
       </div>
-
-      <ScrollCue targetId="education" />
     </section>
   );
 }

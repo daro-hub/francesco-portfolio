@@ -3,51 +3,36 @@
 import { useEffect, useState } from "react";
 
 /**
- * Tiene traccia di quale sezione (per id) è attualmente più visibile nel
- * viewport. Condiviso tra SectionDots (indice laterale) e Header (highlight
- * nav) per evitare due IntersectionObserver indipendenti che potrebbero
- * disallinearsi tra loro.
+ * Sezione attiva = quella che attraversa la linea a metà schermo. Con lo
+ * scroll libero le sezioni sono spesso più alte del viewport: confrontare la
+ * percentuale visibile (come prima) premiava le sezioni corte e accendeva due
+ * voci della nav insieme. Una sottile fascia centrale come rootMargin dà
+ * sempre una sola sezione attiva.
  */
-export function useActiveSection(ids: string[]): string | undefined {
+export function useActiveSection(ids: readonly string[]): string | undefined {
   const [active, setActive] = useState<string | undefined>(ids[0]);
+  const key = ids.join("|");
 
   useEffect(() => {
-    const elements = ids
-      .map((id) => document.getElementById(id))
+    const elements = key
+      .split("|")
+      .map((id) => (id ? document.getElementById(id) : null))
       .filter((el): el is HTMLElement => el !== null);
 
     if (elements.length === 0) return;
 
-    // Tiene la % di intersezione di ogni sezione osservata e sceglie quella
-    // più visibile ad ogni frame di intersection, invece di scattare sulla
-    // prima che supera la soglia (più stabile quando due sezioni sono
-    // entrambe parzialmente visibili durante lo scroll).
-    const ratios = new Map<string, number>();
-
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          ratios.set(entry.target.id, entry.intersectionRatio);
+          if (entry.isIntersecting) setActive(entry.target.id);
         });
-        let bestId: string | undefined;
-        let bestRatio = 0;
-        ratios.forEach((ratio, id) => {
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            bestId = id;
-          }
-        });
-        if (bestId && bestRatio > 0) {
-          setActive(bestId);
-        }
       },
-      { threshold: [0, 0.25, 0.5, 0.75, 1] },
+      { rootMargin: "-50% 0px -49% 0px", threshold: 0 },
     );
 
     elements.forEach((el) => observer.observe(el));
-
     return () => observer.disconnect();
-  }, [ids]);
+  }, [key]);
 
   return active;
 }
